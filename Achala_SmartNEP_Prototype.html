@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Achala Enterprises | Academic Productivity & Regulatory Compliance Suite</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            achala: {
+              navy: '#0B2C59',
+              navyLight: '#14407A',
+              gold: '#F59E0B',
+              goldLight: '#FEF3C7',
+              slate: '#F4F8FC',
+              emerald: '#10B981',
+              waDark: '#075E54',
+              waGreen: '#25D366',
+              waBg: '#ECE5DD',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for realistic mobile viewport */
+    .phone-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .phone-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .phone-scroll::-webkit-scrollbar-thumb {
+      background: rgba(11, 44, 89, 0.2);
+      border-radius: 9999px;
+    }
+    /* Waveform animation for Voice Recorder */
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      animation: wavePulse 0.9s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+    .wave-bar:nth-child(6) { animation-delay: 0.35s; }
+    .wave-bar:nth-child(7) { animation-delay: 0.1s; }
+
+    /* Bottom sheet transition */
+    .sheet-enter {
+      transform: translateY(100%);
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sheet-open {
+      transform: translateY(0%);
+    }
+
+    /* Full screen smartphone mode */
+    body.fullscreen-mobile #presenter-panel {
+      display: none !important;
+    }
+    body.fullscreen-mobile #demo-stage {
+      padding: 0 !important;
+      background: #0B2C59 !important;
+    }
+    body.fullscreen-mobile #phone-shell {
+      width: 100vw !important;
+      max-width: 100vw !important;
+      height: 100vh !important;
+      max-height: 100vh !important;
+      border-radius: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    body.fullscreen-mobile #exit-fs-btn {
+      display: flex !important;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 font-sans text-slate-800 antialiased selection:bg-amber-200 selection:text-achala-navy">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Floating Exit Fullscreen Button (visible only in Fullscreen Mobile Mode) -->
+  <button id="exit-fs-btn" onclick="toggleFullscreenMobile()" class="hidden fixed top-3 right-3 z-50 items-center gap-1.5 bg-achala-gold text-achala-navy font-bold text-xs px-3 py-1.5 rounded-full shadow-lg border border-amber-300">
+    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"/></svg>
+    Exit Fullscreen
+  </button>
+
+  <!-- Main Workspace Layout -->
+  <div id="demo-stage" class="min-h-screen w-full bg-gradient-to-br from-slate-950 via-achala-navy to-slate-900 flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-10 p-3 sm:p-6">
+
+    <!-- LEFT / TOP: PRESENTER DEMO CONTROL BAR -->
+    <aside id="presenter-panel" class="w-full max-w-xl lg:max-w-md bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/20 p-5 sm:p-6 flex flex-col gap-5">
+      <!-- Brand Header -->
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-4">
+        <div class="flex items-center gap-3">
+          <!-- Custom Inline SVG Logo for Achala Enterprises -->
+          <div class="w-11 h-11 rounded-2xl bg-achala-navy flex items-center justify-center shadow-md shrink-0 relative overflow-hidden">
+            <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none">
+              <polygon points="18,4 32,29 4,29" fill="#F59E0B" />
+              <polygon points="18,9 28,27 8,27" fill="#10B981" />
+              <polygon points="18,14 24,25 12,25" fill="#FFFFFF" />
+              <polygon points="16.5,18.5 21,21 16.5,23.5" fill="#0B2C59" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base font-extrabold text-achala-navy tracking-tight">ACHALA ENTERPRISES</h1>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">20-Min Demo</span>
+            </div>
+            <p class="text-xs text-slate-600 font-medium">Academic Productivity & Regulatory Compliance Suite</p>
+          </div>
+        </div>
+        <button onclick="toggleFullscreenMobile()" title="Run full-screen on your phone during school visits" class="shrink-0 flex items-center gap-1.5 bg-achala-navy hover:bg-achala-navyLight text-white text-xs font-semibold px-3 py-2 rounded-xl transition shadow-sm">
+          <svg class="w-3.5 h-3.5 text-achala-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/></svg>
+          <span class="hidden sm:inline">Phone Mode</span>
+        </button>
+      </div>
+
+      <!-- Live School Personalization Input -->
+      <div class="bg-achala-slate rounded-2xl p-3.5 border border-slate-200/80">
+        <label for="school-name-input" class="flex items-center justify-between text-xs font-bold text-achala-navy mb-1.5">
+          <span>🏫 Live Target School Personalization</span>
+          <span class="text-[11px] font-semibold text-emerald-700">Updates App, WhatsApp & HPC</span>
+        </label>
+        <div class="flex gap-2">
+          <input id="school-name-input" type="text" value="Vidya Mandir Public School, Bengaluru" oninput="updateSchoolName(this.value)" placeholder="Enter Principal's School Name..." class="w-full text-xs sm:text-sm font-semibold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-achala-navy" />
+        </div>
+        <div class="flex flex-wrap gap-1.5 mt-2">
+          <button type="button" onclick="setPresetSchool('Vidya Mandir Public School, Bengaluru')" class="text-[11px] px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-achala-navy text-slate-700 font-medium transition">Vidya Mandir, BLR</button>
+          <button type="button" onclick="setPresetSchool('National Public School (NPS), Indiranagar')" class="text-[11px] px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-achala-navy text-slate-700 font-medium transition">NPS Indiranagar</button>
+          <button type="button" onclick="setPresetSchool('Sri Chaitanya Techno Trust (Multi-Campus)')" class="text-[11px] px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-achala-navy text-slate-700 font-medium transition">Multi-Campus Trust</button>
+        </div>
+      </div>
+
+      <!-- 4-Step Walkthrough Navigation -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Interactive Walkthrough Steps</span>
+          <button onclick="resetDemo()" class="text-xs font-semibold text-achala-navy hover:underline">Reset Demo</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+          <button onclick="switchScreen('voice')" id="nav-step-voice" class="step-btn text-left p-3 rounded-2xl border-2 border-achala-navy bg-achala-navy text-white shadow-sm transition flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-achala-gold">Step 1 • Teacher Mobile</div>
+              <div class="text-xs sm:text-sm font-bold">30-Sec Voice-to-HPC Copilot</div>
+            </div>
+            <span class="text-xs font-bold bg-white/15 px-2 py-1 rounded-lg">01</span>
+          </button>
+
+          <button onclick="switchScreen('paper')" id="nav-step-paper" class="step-btn text-left p-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 transition flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Step 2 • Assessment AI</div>
+              <div class="text-xs sm:text-sm font-bold">60-Sec Competency Paper Builder</div>
+            </div>
+            <span class="text-xs font-bold bg-slate-100 text-slate-600 px-2 py-1 rounded-lg">02</span>
+          </button>
+
+          <button onclick="switchScreen('whatsapp')" id="nav-step-whatsapp" class="step-btn text-left p-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 transition flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Step 3 • Parent & Legal Shield</div>
+              <div class="text-xs sm:text-sm font-bold">WhatsApp Reflection + DPDP Rule 10</div>
+            </div>
+            <span class="text-xs font-bold bg-slate-100 text-slate-600 px-2 py-1 rounded-lg">03</span>
+          </button>
+
+          <button onclick="switchScreen('hpc')" id="nav-step-hpc" class="step-btn text-left p-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 transition flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Step 4 • Executive Output</div>
+              <div class="text-xs sm:text-sm font-bold">360° CBSE / PARAKH Report Card</div>
+            </div>
+            <span class="text-xs font-bold bg-slate-100 text-slate-600 px-2 py-1 rounded-lg">04</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Presenter Talking Points & Contact Footer -->
+      <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-3.5 text-xs text-slate-700 space-y-1.5">
+        <div class="font-bold text-achala-navy flex items-center gap-1.5">
+          <span>💡 Principal Pitch Tip:</span>
+        </div>
+        <p id="presenter-tip" class="leading-relaxed">Tap any preset voice note (e.g., <strong>Bhagvad Gita Saara</strong>) to show how a 30-second teacher observation auto-fills CBSE's 25% portfolio without typing.</p>
+      </div>
+
+      <div class="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+        <div>
+          <span class="font-bold text-achala-navy">Dinesha Vishwanatha</span> • +91 76762 06966<br/>
+          <span>director@achalaenterprises.in • achalaenterprises.in</span>
+        </div>
+        <div class="text-right font-semibold text-slate-600">
+          MSME Udyam Registered<br/>
+          <span class="text-[10px]">DPDP Act Sec. 9 Ready</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT / CENTER: REALISTIC MOBILE PHONE VIEWPORT (390px x 800px) -->
+    <main id="phone-shell" class="relative w-[390px] max-w-full h-[800px] max-h-[92vh] bg-white rounded-[44px] border-[10px] border-slate-950 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.65)] overflow-hidden flex flex-col shrink-0">
+
+      <!-- iOS/Android Style Status Bar & Dynamic Island -->
+      <div id="phone-statusbar" class="bg-achala-navy text-white px-6 pt-2.5 pb-2 flex items-center justify-between text-[11px] font-semibold shrink-0 select-none transition-colors">
+        <span>9:41</span>
+        <div class="w-24 h-5 bg-black rounded-full flex items-center justify-end px-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span>5G</span>
+          <svg class="w-4 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M17 4h-3V2h-4v2H7v18h10V4z"/></svg>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- SCREEN 1: TEACHER VOICE-TO-HPC COPILOT (30-Second Classroom Capture)   -->
+      <!-- ===================================================================== -->
+      <section id="screen-voice" class="flex-1 flex flex-col overflow-hidden bg-achala-slate">
+        <!-- App Top Header -->
+        <div class="bg-achala-navy text-white px-4 pt-2 pb-3.5 rounded-b-3xl shadow-md shrink-0">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-achala-gold shrink-0"></span>
+                <p class="school-name-display text-xs font-bold text-amber-300 truncate">Vidya Mandir Public School, Bengaluru</p>
+              </div>
+              <h2 class="text-sm font-extrabold tracking-tight mt-0.5">Ms. Kavitha Rao • Class 6B</h2>
+            </div>
+            <span class="shrink-0 bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-bold px-2.5 py-1 rounded-full">
+              ⚡ Net-Zero Time
+            </span>
+          </div>
+
+          <!-- Quick Stats Strip -->
+          <div class="grid grid-cols-3 gap-1.5 mt-3 text-center">
+            <div class="bg-white/10 rounded-xl py-1.5 px-1">
+              <div class="text-xs font-extrabold text-achala-gold">60%+</div>
+              <div class="text-[9px] text-slate-200 font-medium">Time Saved</div>
+            </div>
+            <div class="bg-white/10 rounded-xl py-1.5 px-1">
+              <div class="text-xs font-extrabold text-white">25%</div>
+              <div class="text-[9px] text-slate-200 font-medium">Portfolio Vault</div>
+            </div>
+            <div class="bg-white/10 rounded-xl py-1.5 px-1">
+              <div class="text-xs font-extrabold text-emerald-300">DPDP</div>
+              <div class="text-[9px] text-slate-200 font-medium">Sec. 9 Shield</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scrollable Body -->
+        <div class="flex-1 overflow-y-auto phone-scroll p-3.5 space-y-3.5">
+          <!-- Step A: Select Student -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-achala-navy">1. Select Student (Class 6B)</span>
+              <span class="text-[10px] font-semibold text-slate-500">Tap to log</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2" id="student-grid">
+              <!-- Student 1 -->
+              <button type="button" onclick="selectStudent('Rohan Kulkarni', true, this)" class="student-card selected-student text-left p-2.5 rounded-2xl bg-white border-2 border-achala-navy shadow-sm transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-achala-navy">Rohan Kulkarni</span>
+                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800">✓ DPDP</span>
+                </div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Roll #14 • <span id="rohan-portfolio-count" class="font-bold text-achala-navy">3</span> Artifacts</div>
+              </button>
+
+              <!-- Student 2 -->
+              <button type="button" onclick="selectStudent('Diya Nair', true, this)" class="student-card text-left p-2.5 rounded-2xl bg-white border border-slate-200 hover:border-achala-navy/50 transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">Diya Nair</span>
+                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800">✓ DPDP</span>
+                </div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Roll #08 • 4 Artifacts</div>
+              </button>
+
+              <!-- Student 3 -->
+              <button type="button" onclick="selectStudent('Aarav Sharma', true, this)" class="student-card text-left p-2.5 rounded-2xl bg-white border border-slate-200 hover:border-achala-navy/50 transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">Aarav Sharma</span>
+                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800">✓ DPDP</span>
+                </div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Roll #02 • 2 Artifacts</div>
+              </button>
+
+              <!-- Student 4 (Consent Pending) -->
+              <button type="button" onclick="selectStudent('Ananya Hegde', false, this)" class="student-card text-left p-2.5 rounded-2xl bg-amber-50/70 border border-amber-300 hover:border-amber-500 transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">Ananya Hegde</span>
+                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-amber-200 text-amber-900">🔒 Pending</span>
+                </div>
+                <div class="text-[10px] text-amber-800 mt-0.5 font-medium">Awaiting Rule 10 Consent</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- DPDP Warning Banner (shown only if Ananya Hegde is selected) -->
+          <div id="dpdp-lock-alert" class="hidden bg-amber-100 border border-amber-400 rounded-2xl p-2.5 text-[11px] text-amber-950 flex items-start gap-2">
+            <span class="text-sm">🛡️</span>
+            <div>
+              <span class="font-bold">DPDP Act Section 9 Guardrail Active:</span> Photo & portfolio uploads are locked for <span class="font-bold">Ananya Hegde</span> until guardian consent is verified via WhatsApp.
+            </div>
+          </div>
+
+          <!-- Step B: 30-Second Voice Observation Recorder -->
+          <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-achala-navy">2. 30-Sec Voice-to-HPC Capture</span>
+              <span id="voice-timer" class="text-xs font-mono font-bold text-achala-navy bg-slate-100 px-2 py-0.5 rounded-md">00:00</span>
+            </div>
+
+            <!-- Mic Button & Live Waveform -->
+            <div class="flex items-center gap-3 bg-achala-slate p-2.5 rounded-2xl border border-slate-200/80">
+              <button type="button" id="mic-btn" onclick="triggerVoiceRecording()" class="w-12 h-12 rounded-2xl bg-achala-navy hover:bg-achala-navyLight text-white flex items-center justify-center shadow-md shrink-0 transition active:scale-95">
+                <svg class="w-6 h-6 text-achala-gold" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
+              </button>
+              <div class="flex-1 min-w-0">
+                <div id="voice-status-text" class="text-xs font-bold text-achala-navy">Tap Mic or Select Demo Preset</div>
+                <!-- Waveform Bars -->
+                <div id="waveform-box" class="flex items-center gap-1 h-5 mt-1 opacity-35">
+                  <span class="wave-bar w-1 h-4 bg-achala-gold rounded-full"></span>
+                  <span class="wave-bar w-1 h-4 bg-achala-navy rounded-full"></span>
+                  <span class="wave-bar w-1 h-4 bg-achala-gold rounded-full"></span>
+                  <span class="wave-bar w-1 h-4 bg-achala-navy rounded-full"></span>
+                  <span class="wave-bar w-1 h-4 bg-emerald-500 rounded-full"></span>
+                  <span class="wave-bar w-1 h-4 bg-achala-navy rounded-full"></span>
+                  <span class="wave-bar w-1 h-4 bg-achala-gold rounded-full"></span>
+                  <span class="text-[10px] text-slate-500 ml-1.5 font-medium" id="voice-sublabel">Zero typing required</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3 One-Tap Simulate Teacher Voice Note Presets -->
+            <div class="mt-2.5">
+              <div class="text-[10px] font-bold text-slate-500 mb-1.5">⚡ Simulate Teacher Voice Note (Noisy-Room Demo Presets):</div>
+              <div class="flex flex-col gap-1.5">
+                <button type="button" onclick="applyVoicePreset(0)" class="preset-pill text-left text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-achala-navy border border-amber-300 transition flex items-center justify-between">
+                  <span>1. Bhagvad Gita Saara (Gr. 6) — Exam Focus & Calm</span>
+                  <span class="text-[10px] font-bold text-amber-700">Tap ▶</span>
+                </button>
+                <button type="button" onclick="applyVoicePreset(1)" class="preset-pill text-left text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 transition flex items-center justify-between">
+                  <span>2. Modern Hanuman (Gr. 4) — Overcoming Stage Shyness</span>
+                  <span class="text-[10px] font-bold text-achala-navy">Tap ▶</span>
+                </button>
+                <button type="button" onclick="applyVoicePreset(2)" class="preset-pill text-left text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 transition flex items-center justify-between">
+                  <span>3. Science Competency — Solar Model Explanation</span>
+                  <span class="text-[10px] font-bold text-achala-navy">Tap ▶</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step C: AI-Mapped Output Card -->
+          <div id="ai-output-card" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-achala-navy">3. AI-Mapped NCF & HPC Entry</span>
+              <span id="ai-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✓ NCF-SE 2023 Tagged</span>
+            </div>
+
+            <!-- Editable Transcribed Note -->
+            <div>
+              <label class="text-[10px] font-bold text-slate-500">Transcribed Observation (Editable):</label>
+              <textarea id="transcribed-note" rows="3" class="w-full mt-1 text-xs text-slate-800 bg-achala-slate border border-slate-200 rounded-xl p-2 focus:outline-none focus:border-achala-navy leading-relaxed">Rohan applied the Chapter 2 'Nishkama Karma' reflection from Bhagvad Gita Saara before today's math unit test—staying calm, helping anxious peers, and solving all application problems methodically.</textarea>
+            </div>
+
+            <!-- Auto-Mapped Curricular Goal Badge -->
+            <div class="bg-blue-50/90 border border-blue-200 rounded-xl p-2 flex items-center gap-2">
+              <span class="text-sm">🎯</span>
+              <div class="min-w-0">
+                <div class="text-[9px] font-bold uppercase text-blue-700">Auto-Mapped Curricular Goal</div>
+                <div id="mapped-cg-text" class="text-[11px] font-bold text-achala-navy truncate">CG-4: Socio-Emotional & Ethical Development (IKS)</div>
+              </div>
+            </div>
+
+            <!-- Snap Workbook Reflection Photo Toggle -->
+            <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-2">
+              <div class="flex items-center gap-2">
+                <!-- Inline SVG Thumbnail of Workbook Page -->
+                <div id="photo-thumb" class="w-10 h-10 rounded-lg bg-amber-100 border border-amber-300 flex flex-col items-center justify-center shrink-0">
+                  <svg class="w-5 h-5 text-achala-navy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+                  <span class="text-[7px] font-extrabold text-achala-navy">WB-P.14</span>
+                </div>
+                <div>
+                  <div id="photo-caption" class="text-[11px] font-bold text-slate-800">Bhagvad Gita Saara • Pg 14</div>
+                  <div class="text-[10px] text-emerald-700 font-semibold">✓ Photo Evidence Attached</div>
+                </div>
+              </div>
+              <button type="button" onclick="toggleWorkbookPhoto()" class="text-[10px] font-bold bg-white border border-slate-300 hover:border-achala-navy px-2.5 py-1.5 rounded-lg text-achala-navy transition">
+                📸 Re-Snap
+              </button>
+            </div>
+
+            <!-- 3-Tier HPC Proficiency Selector Pills -->
+            <div>
+              <div class="text-[10px] font-bold text-slate-500 mb-1">PARAKH 3-Tier Proficiency Level:</div>
+              <div class="grid grid-cols-3 gap-1.5" id="proficiency-pills">
+                <button type="button" onclick="setProficiency('Beginner')" class="prof-btn py-1.5 rounded-xl text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-600 transition">Beginner</button>
+                <button type="button" onclick="setProficiency('Progressing')" class="prof-btn py-1.5 rounded-xl text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-600 transition">Progressing</button>
+                <button type="button" onclick="setProficiency('Proficient')" class="prof-btn py-1.5 rounded-xl text-[11px] font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-900 transition">★ Proficient</button>
+              </div>
+            </div>
+
+            <!-- Portfolio Checkbox -->
+            <label class="flex items-center gap-2 pt-1 cursor-pointer select-none">
+              <input id="portfolio-checkbox" type="checkbox" checked class="w-4 h-4 rounded text-achala-navy focus:ring-achala-navy" />
+              <span class="text-[11px] font-semibold text-slate-700">Include in CBSE <span class="font-bold text-achala-navy">25% Internal Assessment Portfolio</span></span>
+            </label>
+
+            <!-- Primary Save CTA -->
+            <button type="button" onclick="saveObservationToHPC()" class="w-full py-2.5 rounded-xl bg-achala-navy hover:bg-achala-navyLight text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-1.5">
+              <span>Save & Auto-Map to Holistic Progress Card</span>
+            </button>
+
+            <!-- Post-Save Next Step Banner -->
+            <div id="voice-next-banner" class="hidden bg-emerald-50 border border-emerald-300 rounded-xl p-2.5 text-center space-y-2">
+              <div class="text-[11px] font-bold text-emerald-900">✓ Synced to Rohan's 25% Portfolio & HPC Draft!</div>
+              <button type="button" onclick="switchScreen('whatsapp')" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
+                Next: View Parent WhatsApp & DPDP Consent →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SCREEN 2: AI COMPETENCY QUESTION & RUBRIC BUILDER (60-Sec Paper)      -->
+      <!-- ===================================================================== -->
+      <section id="screen-paper" class="hidden flex-1 flex flex-col overflow-hidden bg-achala-slate">
+        <div class="bg-achala-navy text-white px-4 pt-2 pb-3.5 rounded-b-3xl shadow-md shrink-0">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="school-name-display text-[11px] font-bold text-amber-300 truncate">Vidya Mandir Public School, Bengaluru</p>
+              <h2 class="text-sm font-extrabold">60-Sec Competency Paper & Rubric AI</h2>
+            </div>
+            <span class="bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-full">NEP 50% Rule</span>
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto phone-scroll p-3.5 space-y-3">
+          <!-- Controls Card -->
+          <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] font-bold text-slate-500">Stage / Grade</label>
+                <select id="paper-grade" class="w-full mt-0.5 text-xs font-bold text-achala-navy bg-achala-slate border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none">
+                  <option value="Grade 6">Grade 6 (Middle)</option>
+                  <option value="Grade 4">Grade 4 (Preparatory)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-slate-500">NEP Mandate</label>
+                <select class="w-full mt-0.5 text-xs font-bold text-achala-navy bg-achala-slate border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none">
+                  <option>50% Competency-Based</option>
+                  <option>Case-Study + Rubric</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[10px] font-bold text-slate-500">Subject / IKS Workbook Module</label>
+              <select id="paper-subject" onchange="updatePaperPreview()" class="w-full mt-0.5 text-xs font-bold text-achala-navy bg-achala-slate border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none">
+                <option value="gita">Bhagvad Gita Saara: Ethical Decision-Making</option>
+                <option value="hanuman">Modern Hanuman: Teamwork & Courage</option>
+                <option value="science">Science: Energy & Work (Application)</option>
+              </select>
+            </div>
+
+            <button type="button" onclick="generateCompetencyPaper()" class="w-full py-2.5 rounded-xl bg-achala-gold hover:bg-amber-500 text-achala-navy font-extrabold text-xs shadow-sm transition">
+              ⚡ Generate Board-Aligned Questions (60s)
+            </button>
+          </div>
+
+          <!-- Generated Output Preview -->
+          <div id="paper-output-box" class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <span class="text-[11px] font-extrabold text-achala-navy">Generated CBSE / PARAKH Assessment</span>
+              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">LO Mapped</span>
+            </div>
+
+            <!-- Question 1: Case-Study MCQ -->
+            <div class="bg-achala-slate rounded-xl p-2.5 space-y-1.5">
+              <div class="text-[10px] font-extrabold uppercase text-achala-navy">Q1. Case-Study Competency MCQ (2 Marks)</div>
+              <p id="paper-q1-text" class="text-[11px] text-slate-700 leading-relaxed">Aarav is captain of his inter-house quiz team. Before the final round, he feels intense anxiety about losing in front of the school. Applying the Gita's principle of focusing on disciplined effort rather than outcome anxiety, what should Aarav do first?</p>
+              <div id="paper-q1-opts" class="text-[10px] text-slate-600 space-y-1 pl-1 font-medium">
+                <div>A) Memorize random trivia aggressively till the buzzer</div>
+                <div class="text-emerald-800 font-bold">B) Take 3 steady breaths, assign roles calmly, and focus on each question ✓</div>
+                <div>C) Withdraw from the final round to avoid criticism</div>
+              </div>
+            </div>
+
+            <!-- Question 2: Assertion-Reasoning -->
+            <div class="bg-achala-slate rounded-xl p-2.5 space-y-1">
+              <div class="text-[10px] font-extrabold uppercase text-achala-navy">Q2. Assertion & Reasoning (1 Mark)</div>
+              <p id="paper-q2-text" class="text-[11px] text-slate-700 leading-relaxed"><strong>Assertion (A):</strong> True self-discipline means acting ethically even when no teacher is watching.<br/><strong>Reason (R):</strong> Internal clarity reduces peer-pressure impulsivity.</p>
+            </div>
+
+            <!-- 3-Level PARAKH Rubric -->
+            <div>
+              <div class="text-[10px] font-extrabold uppercase text-achala-navy mb-1">PARAKH 3-Level Grading Rubric</div>
+              <div class="grid grid-cols-3 gap-1 text-[9px] text-center">
+                <div class="bg-amber-50 border border-amber-200 rounded-lg p-1.5">
+                  <div class="font-extrabold text-amber-900">Beginner</div>
+                  <div class="text-slate-600 mt-0.5">Recalls story facts only</div>
+                </div>
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-1.5">
+                  <div class="font-extrabold text-blue-900">Progressing</div>
+                  <div class="text-slate-600 mt-0.5">Identifies ethical choice with prompts</div>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-1.5">
+                  <div class="font-extrabold text-emerald-900">Proficient</div>
+                  <div class="text-slate-600 mt-0.5">Applies framework to real dilemmas</div>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" onclick="showToast('📄 Competency Paper & PARAKH Rubric PDF copied to clipboard & ready for print!')" class="w-full py-2 rounded-xl bg-achala-navy text-white font-bold text-xs hover:bg-achala-navyLight transition">
+              📄 Copy / Export Paper PDF
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SCREEN 3: WHATSAPP PARENT REFLECTION & DPDP RULE 10 CONSENT SHIELD    -->
+      <!-- ===================================================================== -->
+      <section id="screen-whatsapp" class="hidden flex-1 flex flex-col overflow-hidden bg-achala-waBg relative">
+        <!-- WhatsApp Business Header -->
+        <div class="bg-achala-waDark text-white px-3.5 py-2.5 flex items-center gap-2.5 shadow-md shrink-0">
+          <div class="w-9 h-9 rounded-full bg-white text-achala-waDark font-extrabold text-xs flex items-center justify-center shrink-0">
+            AE
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1">
+              <span class="school-name-display text-xs font-bold truncate">Vidya Mandir Public School</span>
+              <!-- Verified Business Tick -->
+              <svg class="w-3.5 h-3.5 text-emerald-300 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            </div>
+            <div class="text-[10px] text-emerald-200 truncate">Academic Desk • Powered by Achala</div>
+          </div>
+          <span class="text-[9px] bg-white/15 px-2 py-0.5 rounded-full font-semibold">DPDP Shield</span>
+        </div>
+
+        <!-- Chat Thread -->
+        <div id="wa-chat-scroll" class="flex-1 overflow-y-auto phone-scroll p-3 space-y-3">
+          <div class="text-center">
+            <span class="text-[10px] bg-white/80 text-slate-600 px-2.5 py-0.5 rounded-full font-medium shadow-sm">Today • Parent: Mr. Rajesh Kulkarni (Father of Rohan)</span>
+          </div>
+
+          <!-- Incoming Official School WhatsApp Bubble -->
+          <div class="bg-white rounded-2xl rounded-tl-none p-3 shadow-sm max-w-[90%] space-y-2 border border-slate-200/70">
+            <div class="text-[10px] font-extrabold text-achala-waDark">Namaste Mr. Rajesh Kulkarni 🙏</div>
+            <p class="text-xs text-slate-800 leading-relaxed">
+              <strong>No heavy app download needed!</strong> Complete your mandatory <strong>DPDP Act Section 9 parental consent</strong> & 60-second Holistic Progress Card reflection for <strong>Rohan Kulkarni (Class 6B)</strong> right here.
+            </p>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2 text-[10px] text-emerald-900">
+              🛡️ Protected under India's DPDP Rules (Enforceable May 13, 2027). Zero ads • Zero behavioral profiling.
+            </div>
+            <button type="button" onclick="openConsentSheet()" class="w-full py-2.5 rounded-xl bg-achala-waDark hover:bg-emerald-900 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+              <span>📋 Open Consent & Reflection Form</span>
+            </button>
+            <div class="text-[9px] text-right text-slate-400">10:15 AM</div>
+          </div>
+
+          <!-- Parent Reply Bubble (Revealed after submitting consent form) -->
+          <div id="wa-parent-reply" class="hidden ml-auto bg-[#DCF8C6] rounded-2xl rounded-tr-none p-3 shadow-sm max-w-[88%] space-y-1.5 border border-emerald-300">
+            <div class="text-[10px] font-extrabold text-emerald-900">✓ DPDP Rule 10 Consent & Reflection Submitted</div>
+            <p id="wa-reply-summary" class="text-xs text-slate-800 leading-relaxed"></p>
+            <div class="text-[9px] font-mono text-emerald-800 bg-white/60 px-2 py-1 rounded">SHA-256 Audit ID: 9F4A...82C1 • APAAR: Optional</div>
+            <button type="button" onclick="switchScreen('hpc')" class="w-full mt-1 py-2 rounded-xl bg-achala-navy text-white font-bold text-xs shadow-sm">
+              Next: View Live 360° Progress Card →
+            </button>
+          </div>
+        </div>
+
+        <!-- IN-CHAT BOTTOM SHEET MODAL: DPDP RULE 10 CONSENT & REFLECTION -->
+        <div id="consent-sheet" class="sheet-enter absolute inset-x-0 bottom-0 top-10 bg-white rounded-t-3xl shadow-2xl border-t border-slate-200 flex flex-col z-30">
+          <!-- Sheet Header -->
+          <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between shrink-0">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">DPDP Act Sec. 9 • Rule 10 Gate</span>
+              <h3 id="consent-title" class="text-sm font-extrabold text-achala-navy">Verifiable Parental Consent</h3>
+            </div>
+            <button type="button" onclick="closeConsentSheet()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center">✕</button>
+          </div>
+
+          <!-- Sheet Body -->
+          <div class="flex-1 overflow-y-auto phone-scroll p-3.5 space-y-3">
+            <!-- Scheduled Language Switcher -->
+            <div>
+              <div class="text-[10px] font-bold text-slate-500 mb-1">DPDP Scheduled Language Notice:</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="setConsentLang('en')" id="lang-en" class="lang-btn py-1.5 rounded-xl text-xs font-bold bg-achala-navy text-white">English</button>
+                <button type="button" onclick="setConsentLang('kn')" id="lang-kn" class="lang-btn py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">ಕನ್ನಡ</button>
+                <button type="button" onclick="setConsentLang('hi')" id="lang-hi" class="lang-btn py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">हिन्दी</button>
+              </div>
+            </div>
+
+            <!-- Granular Purpose Checkboxes (Unchecked by default) -->
+            <div class="bg-achala-slate rounded-2xl p-2.5 border border-slate-200 space-y-2">
+              <div id="consent-notice-sub" class="text-[11px] font-bold text-achala-navy">Select granular permissions for Rohan Kulkarni (Under-18):</div>
+
+              <label class="flex items-start gap-2 cursor-pointer text-[11px] text-slate-700">
+                <input type="checkbox" id="chk-hpc" class="mt-0.5 w-4 h-4 rounded text-achala-navy" />
+                <span id="lbl-chk-1">360° Holistic Progress Card (HPC) & 25% Portfolio Records</span>
+              </label>
+
+              <label class="flex items-start gap-2 cursor-pointer text-[11px] text-slate-700">
+                <input type="checkbox" id="chk-photo" class="mt-0.5 w-4 h-4 rounded text-achala-navy" />
+                <span id="lbl-chk-2">Classroom Activity & Workbook Photo Evidence (Internal School Use Only)</span>
+              </label>
+
+              <label class="flex items-start gap-2 cursor-pointer text-[11px] text-slate-700">
+                <input type="checkbox" id="chk-noads" class="mt-0.5 w-4 h-4 rounded text-achala-navy" />
+                <span id="lbl-chk-3">Zero Behavioral Tracking / Zero Ads Guarantee (Enforced by Code)</span>
+              </label>
+            </div>
+
+            <!-- APAAR ID Optionality Selector -->
+            <div class="bg-blue-50/70 rounded-2xl p-2.5 border border-blue-200 space-y-1.5">
+              <div class="text-[10px] font-extrabold text-achala-navy">APAAR ID Status (Strictly Optional per Supreme Court):</div>
+              <label class="flex items-center gap-2 text-[11px] font-medium text-slate-700 cursor-pointer">
+                <input type="radio" name="apaar-opt" value="Optional (UDISE+ PEN Only)" checked onchange="updateApaarChoice(this.value)" />
+                <span>Refused / Keep Optional (Use UDISE+ PEN Only)</span>
+              </label>
+              <label class="flex items-center gap-2 text-[11px] font-medium text-slate-700 cursor-pointer">
+                <input type="radio" name="apaar-opt" value="Consented (9182-XXXX-4410)" onchange="updateApaarChoice(this.value)" />
+                <span>Provide APAAR ID (9182-XXXX-4410)</span>
+              </label>
+            </div>
+
+            <!-- Guardian OTP Verification -->
+            <div class="bg-white rounded-2xl p-2.5 border border-slate-200">
+              <div class="text-[10px] font-bold text-slate-500 mb-1.5">Rule 10 Guardian Identity Verification:</div>
+              <button type="button" id="otp-verify-btn" onclick="verifyGuardianOTP()" class="w-full py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-400 text-amber-950 font-bold text-xs transition">
+                🔐 Verify Guardian OTP: 482910
+              </button>
+              <div id="otp-verified-badge" class="hidden bg-emerald-100 border border-emerald-400 text-emerald-900 rounded-xl p-2 text-[11px] font-bold text-center">
+                ✓ DPDP Rule 10 Consent Verified • SHA-256 Audit Logged
+              </div>
+            </div>
+
+            <!-- 60-Second Parent Home Observation Chips -->
+            <div>
+              <div class="text-[10px] font-bold text-slate-500 mb-1.5">60-Sec Parent Home Reflection (Tap to select):</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="toggleParentChip(this, 'Practices calm breathing before tests')" class="parent-chip text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-500 text-emerald-900">
+                  ✓ Practices calm breathing before tests
+                </button>
+                <button type="button" onclick="toggleParentChip(this, 'Shares workbook stories at home')" class="parent-chip text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700">
+                  + Shares workbook stories at home
+                </button>
+              </div>
+            </div>
+
+            <button type="button" onclick="submitParentConsent()" class="w-full py-2.5 rounded-xl bg-achala-waDark hover:bg-emerald-900 text-white font-bold text-xs shadow-md transition">
+              Submit Verified Consent & Reflection to Teacher
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- SCREEN 4: 360° CBSE / PARAKH HOLISTIC PROGRESS CARD (HPC) OUTPUT      -->
+      <!-- ===================================================================== -->
+      <section id="screen-hpc" class="hidden flex-1 flex flex-col overflow-hidden bg-achala-slate">
+        <div class="bg-achala-navy text-white px-4 pt-2 pb-3 rounded-b-3xl shadow-md shrink-0 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-achala-gold">NEP 2020 & PARAKH Aligned</p>
+            <h2 class="text-sm font-extrabold">360° Holistic Progress Card</h2>
+          </div>
+          <span class="bg-emerald-500/20 border border-emerald-400 text-emerald-200 text-[10px] font-bold px-2.5 py-1 rounded-full">
+            🛡️ DPDP Verified
+          </span>
+        </div>
+
+        <div class="flex-1 overflow-y-auto phone-scroll p-3.5 space-y-3">
+          <!-- Official Report Card Paper Container -->
+          <div class="bg-white rounded-2xl border-2 border-achala-navy/20 shadow-sm overflow-hidden">
+            <!-- School Crest Header -->
+            <div class="bg-achala-slate p-3 border-b border-slate-200 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-achala-navy text-achala-gold font-extrabold text-xs flex items-center justify-center shrink-0">
+                  VM
+                </div>
+                <div class="min-w-0">
+                  <div class="school-name-display text-xs font-extrabold text-achala-navy truncate">Vidya Mandir Public School, Bengaluru</div>
+                  <div class="text-[10px] text-slate-500 font-semibold">AY 2027–28 • Term 2 Official HPC</div>
+                </div>
+              </div>
+              <span class="shrink-0 text-[9px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-md">25% Portfolio</span>
+            </div>
+
+            <!-- Student Metadata -->
+            <div class="p-3 border-b border-slate-100 grid grid-cols-2 gap-2 text-[10px]">
+              <div>
+                <span class="text-slate-400 font-semibold">Student:</span>
+                <span class="font-extrabold text-achala-navy block text-xs">Rohan Kulkarni (6B)</span>
+              </div>
+              <div>
+                <span class="text-slate-400 font-semibold">UDISE+ PEN:</span>
+                <span class="font-mono font-bold text-slate-700 block">29200481922</span>
+              </div>
+              <div class="col-span-2 flex items-center justify-between bg-slate-50 px-2 py-1 rounded-lg">
+                <span class="text-slate-500 font-semibold">APAAR ID Status:</span>
+                <span id="hpc-apaar-display" class="font-bold text-achala-navy">Optional (UDISE+ PEN Only)</span>
+              </div>
+            </div>
+
+            <!-- 360° Multi-Source Competency Bars -->
+            <div class="p-3 space-y-2.5 border-b border-slate-100">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-achala-navy">360° Multi-Source Competency Profile</div>
+
+              <div>
+                <div class="flex justify-between text-[11px] font-bold mb-1">
+                  <span class="text-slate-700">Cognitive & Conceptual Application</span>
+                  <span class="text-emerald-700">Proficient</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width: 90%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-[11px] font-bold mb-1">
+                  <span class="text-slate-700">Socio-Emotional (Bhagvad Gita Saara)</span>
+                  <span id="hpc-proficiency-label" class="text-emerald-700">Proficient</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div id="hpc-proficiency-bar" class="h-full bg-achala-gold rounded-full transition-all duration-500" style="width: 92%"></div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-[11px] font-bold mb-1">
+                  <span class="text-slate-700">Peer & Collaborative Leadership</span>
+                  <span class="text-blue-700">Progressing</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-blue-600 rounded-full" style="width: 72%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Synced Evidence Box -->
+            <div class="p-3 bg-amber-50/50 space-y-2">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-achala-navy">Live Synced Evidence Vault</div>
+
+              <div class="bg-white rounded-xl p-2 border border-slate-200 text-[10px] space-y-1">
+                <div class="font-bold text-achala-navy flex items-center justify-between">
+                  <span>🎙️ Teacher Voice Observation:</span>
+                  <span class="text-emerald-700">Verified</span>
+                </div>
+                <p id="hpc-synced-teacher-note" class="text-slate-600 italic leading-relaxed">"Rohan applied the Chapter 2 'Nishkama Karma' reflection from Bhagvad Gita Saara before today's math unit test—staying calm, helping anxious peers, and solving all application problems methodically."</p>
+              </div>
+
+              <div class="bg-white rounded-xl p-2 border border-slate-200 text-[10px] space-y-1">
+                <div class="font-bold text-achala-waDark flex items-center justify-between">
+                  <span>💬 Parent WhatsApp Reflection:</span>
+                  <span class="text-emerald-700">Rule 10 Logged</span>
+                </div>
+                <p id="hpc-synced-parent-note" class="text-slate-700 font-medium">"Practices calm breathing before tests"</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Action Bar -->
+          <div class="grid grid-cols-1 gap-2 pb-1">
+            <button type="button" onclick="showToast('🎓 Sample CBSE/PARAKH Holistic Progress Card PDF generated with School Crest & DPDP Audit Seal!')" class="w-full py-2.5 rounded-xl bg-achala-gold hover:bg-amber-500 text-achala-navy font-extrabold text-xs shadow-sm transition">
+              📥 Download Sample HPC PDF
+            </button>
+            <button type="button" onclick="resetDemo()" class="w-full py-2 rounded-xl bg-white border border-slate-300 hover:border-achala-navy text-slate-700 font-bold text-xs transition">
+              ↻ Reset Demo for Next Principal
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM MOBILE APP NAVIGATION BAR -->
+      <nav class="bg-white border-t border-slate-200 px-2 py-2 grid grid-cols-4 gap-1 shrink-0 select-none">
+        <button type="button" onclick="switchScreen('voice')" id="tab-voice" class="tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-achala-navy bg-blue-50 font-bold">
+          <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
+          <span class="text-[10px]">Copilot</span>
+        </button>
+
+        <button type="button" onclick="switchScreen('paper')" id="tab-paper" class="tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-achala-navy font-semibold">
+          <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+          <span class="text-[10px]">AI Paper</span>
+        </button>
+
+        <button type="button" onclick="switchScreen('whatsapp')" id="tab-whatsapp" class="tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-achala-navy font-semibold">
+          <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/></svg>
+          <span class="text-[10px]">WhatsApp</span>
+        </button>
+
+        <button type="button" onclick="switchScreen('hpc')" id="tab-hpc" class="tab-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-achala-navy font-semibold">
+          <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z"/></svg>
+          <span class="text-[10px]">360° HPC</span>
+        </button>
+      </nav>
+    </main>
+  </div>
+
+  <script>
+    // Application State
+    const appState = {
+      currentScreen: 'voice',
+      schoolName: 'Vidya Mandir Public School, Bengaluru',
+      selectedStudent: 'Rohan Kulkarni',
+      selectedProficiency: 'Proficient',
+      portfolioCount: 3,
+      otpVerified: false,
+      apaarChoice: 'Optional (UDISE+ PEN Only)',
+      parentChips: ['Practices calm breathing before tests'],
+      timerInterval: null
+    };
+
+    const voicePresets = [
+      {
+        note: "Rohan applied the Chapter 2 'Nishkama Karma' reflection from Bhagvad Gita Saara before today's math unit test—staying calm, helping anxious peers, and solving all application problems methodically.",
+        cg: "CG-4: Socio-Emotional & Ethical Development (IKS)",
+        photoCaption: "Bhagvad Gita Saara • Pg 14",
+        proficiency: "Proficient"
+      },
+      {
+        note: "During today's Modern Hanuman storytelling circle, Rohan volunteered to lead the group role-play on overcoming stage shyness and encouraged two quieter teammates to speak.",
+        cg: "CG-3: Communication, Confidence & Peer Teamwork",
+        photoCaption: "Modern Hanuman • Activity 6",
+        proficiency: "Proficient"
+      },
+      {
+        note: "Rohan built a working solar-powered water heater model and clearly explained energy conversion principles to visiting parents using real-world conservation examples.",
+        cg: "CG-7: Scientific Inquiry & Real-World Application",
+        photoCaption: "Science Lab Portfolio • #09",
+        proficiency: "Progressing"
+      }
+    ];
+
+    const presenterTips = {
+      voice: "Tap any preset voice note (e.g., <strong>Bhagvad Gita Saara</strong>) to show how a 30-second teacher observation auto-fills CBSE's 25% portfolio without typing.",
+      paper: "Show how teachers generate <strong>50% competency-based questions</strong> (Case-Study MCQs & Assertion-Reasoning) plus PARAKH rubrics in 60 seconds.",
+      whatsapp: "Demonstrate how parents complete <strong>DPDP Act Section 9 consent</strong> in English, Kannada, or Hindi right inside WhatsApp—zero app download needed.",
+      hpc: "Point out how the teacher's voice note, workbook photo, and parent's WhatsApp reflection automatically appear inside the <strong>official CBSE/PARAKH Holistic Progress Card</strong>."
+    };
+
+    // Live School Name Personalization
+    function updateSchoolName(val) {
+      const cleanName = val.trim() || 'Vidya Mandir Public School, Bengaluru';
+      appState.schoolName = cleanName;
+      document.querySelectorAll('.school-name-display').forEach(el => {
+        el.textContent = cleanName;
+      });
+    }
+
+    function setPresetSchool(name) {
+      const input = document.getElementById('school-name-input');
+      input.value = name;
+      updateSchoolName(name);
+      showToast(`🏫 Demo personalized for "${name}"`);
+    }
+
+    // Fullscreen Mobile Mode Toggle
+    function toggleFullscreenMobile() {
+      document.body.classList.toggle('fullscreen-mobile');
+    }
+
+    // Screen Navigation Controller
+    function switchScreen(screenId) {
+      appState.currentScreen = screenId;
+      ['voice', 'paper', 'whatsapp', 'hpc'].forEach(id => {
+        const sec = document.getElementById(`screen-${id}`);
+        const tab = document.getElementById(`tab-${id}`);
+        const navBtn = document.getElementById(`nav-step-${id}`);
+
+        if (id === screenId) {
+          sec.classList.remove('hidden');
+          tab.classList.add('text-achala-navy', 'bg-blue-50', 'font-bold');
+          tab.classList.remove('text-slate-500', 'font-semibold');
+
+          navBtn.classList.remove('bg-white', 'border-slate-200', 'text-slate-800', 'hover:bg-slate-50');
+          navBtn.classList.add('bg-achala-navy', 'border-2', 'border-achala-navy', 'text-white', 'shadow-sm');
+        } else {
+          sec.classList.add('hidden');
+          tab.classList.remove('text-achala-navy', 'bg-blue-50', 'font-bold');
+          tab.classList.add('text-slate-500', 'font-semibold');
+
+          navBtn.classList.remove('bg-achala-navy', 'border-2', 'border-achala-navy', 'text-white', 'shadow-sm');
+          navBtn.classList.add('bg-white', 'border', 'border-slate-200', 'text-slate-800', 'hover:bg-slate-50');
+        }
+      });
+
+      // Adjust phone status bar color for WhatsApp screen
+      const statusbar = document.getElementById('phone-statusbar');
+      if (screenId === 'whatsapp') {
+        statusbar.classList.remove('bg-achala-navy');
+        statusbar.classList.add('bg-achala-waDark');
+      } else {
+        statusbar.classList.remove('bg-achala-waDark');
+        statusbar.classList.add('bg-achala-navy');
+      }
+
+      document.getElementById('presenter-tip').innerHTML = presenterTips[screenId];
+    }
+
+    // Screen 1: Student Selection
+    function selectStudent(name, isVerified, cardEl) {
+      appState.selectedStudent = name;
+      document.querySelectorAll('.student-card').forEach(c => {
+        c.classList.remove('border-2', 'border-achala-navy', 'shadow-sm');
+      });
+      cardEl.classList.add('border-2', 'border-achala-navy', 'shadow-sm');
+
+      const lockAlert = document.getElementById('dpdp-lock-alert');
+      if (!isVerified) {
+        lockAlert.classList.remove('hidden');
+      } else {
+        lockAlert.classList.add('hidden');
+      }
+    }
+
+    // Screen 1: Simulated Voice Recorder Animation
+    function triggerVoiceRecording() {
+      const wave = document.getElementById('waveform-box');
+      const statusText = document.getElementById('voice-status-text');
+      const timerEl = document.getElementById('voice-timer');
+      wave.classList.remove('opacity-35');
+      statusText.textContent = 'Listening & Mapping to NCF-SE 2023...';
+
+      let sec = 1;
+      clearInterval(appState.timerInterval);
+      timerEl.textContent = '00:01';
+      appState.timerInterval = setInterval(() => {
+        sec++;
+        timerEl.textContent = `00:0${sec}`;
+      }, 450);
+
+      setTimeout(() => {
+        clearInterval(appState.timerInterval);
+        wave.classList.add('opacity-35');
+        statusText.textContent = '✓ AI Transcribed & Competency Tagged';
+        timerEl.textContent = '00:14';
+        showToast('🎙️ Voice note transcribed & mapped to NCF-SE 2023!');
+      }, 1500);
+    }
+
+    function applyVoicePreset(idx) {
+      const preset = voicePresets[idx];
+      triggerVoiceRecording();
+      setTimeout(() => {
+        document.getElementById('transcribed-note').value = preset.note;
+        document.getElementById('mapped-cg-text').textContent = preset.cg;
+        document.getElementById('photo-caption').textContent = preset.photoCaption;
+        setProficiency(preset.proficiency);
+      }, 600);
+    }
+
+    function toggleWorkbookPhoto() {
+      const captions = ['Bhagvad Gita Saara • Pg 14', 'Modern Hanuman • Activity 6', 'Student Reflection Worksheet'];
+      const current = document.getElementById('photo-caption').textContent;
+      const next = captions[(captions.indexOf(current) + 1) % captions.length];
+      document.getElementById('photo-caption').textContent = next;
+      showToast(`📸 Snapped & attached "${next}" to 25% Portfolio`);
+    }
+
+    function setProficiency(level) {
+      appState.selectedProficiency = level;
+      document.querySelectorAll('.prof-btn').forEach(btn => {
+        const clean = btn.textContent.replace('★ ', '').trim();
+        if (clean === level) {
+          btn.className = 'prof-btn py-1.5 rounded-xl text-[11px] font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-900 transition';
+          btn.textContent = `★ ${level}`;
+        } else {
+          btn.className = 'prof-btn py-1.5 rounded-xl text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-600 transition';
+          btn.textContent = clean;
+        }
+      });
+    }
+
+    function saveObservationToHPC() {
+      const noteText = document.getElementById('transcribed-note').value;
+      document.getElementById('hpc-synced-teacher-note').textContent = `"${noteText}"`;
+      document.getElementById('hpc-proficiency-label').textContent = appState.selectedProficiency;
+
+      const bar = document.getElementById('hpc-proficiency-bar');
+      bar.style.width = appState.selectedProficiency === 'Proficient' ? '92%' : appState.selectedProficiency === 'Progressing' ? '68%' : '42%';
+
+      appState.portfolioCount++;
+      document.getElementById('rohan-portfolio-count').textContent = appState.portfolioCount;
+      document.getElementById('voice-next-banner').classList.remove('hidden');
+      showToast('✓ Saved to 25% Portfolio & synced with Holistic Progress Card!');
+    }
+
+    // Screen 2: AI Competency Paper Generator
+    function updatePaperPreview() {
+      const subj = document.getElementById('paper-subject').value;
+      const q1 = document.getElementById('paper-q1-text');
+      const opts = document.getElementById('paper-q1-opts');
+      const q2 = document.getElementById('paper-q2-text');
+
+      if (subj === 'hanuman') {
+        q1.textContent = "During group assembly prep, a classmate freezes from stage fear. Drawing from 'Modern Hanuman' on recognizing hidden strengths, how should the team respond?";
+        opts.innerHTML = `<div>A) Replace the classmate immediately to save time</div><div class="text-emerald-800 font-bold">B) Reassure them, break their lines into smaller cues, and practice together ✓</div><div>C) Ask them to stay silent on stage</div>`;
+        q2.innerHTML = `<strong>Assertion (A):</strong> Encouraging peers builds collective team resilience.<br/><strong>Reason (R):</strong> Self-doubt often stems from lack of supportive scaffolding.`;
+      } else if (subj === 'science') {
+        q1.textContent = "A rural school installs rooftop solar panels to power its computer lab during afternoon classes. Which energy transformation sequence occurs?";
+        opts.innerHTML = `<div>A) Chemical Energy → Mechanical Energy → Light</div><div class="text-emerald-800 font-bold">B) Solar (Light) Energy → Electrical Energy → Computing Work ✓</div><div>C) Thermal Energy → Nuclear Energy → Sound</div>`;
+        q2.innerHTML = `<strong>Assertion (A):</strong> Solar energy is a renewable clean energy source.<br/><strong>Reason (R):</strong> Photovoltaic cells convert sunlight directly into DC electricity.`;
+      } else {
+        q1.textContent = "Aarav is captain of his inter-house quiz team. Before the final round, he feels intense anxiety about losing in front of the school. Applying the Gita's principle of focusing on disciplined effort rather than outcome anxiety, what should Aarav do first?";
+        opts.innerHTML = `<div>A) Memorize random trivia aggressively till the buzzer</div><div class="text-emerald-800 font-bold">B) Take 3 steady breaths, assign roles calmly, and focus on each question ✓</div><div>C) Withdraw from the final round to avoid criticism</div>`;
+        q2.innerHTML = `<strong>Assertion (A):</strong> True self-discipline means acting ethically even when no teacher is watching.<br/><strong>Reason (R):</strong> Internal clarity reduces peer-pressure impulsivity.`;
+      }
+    }
+
+    function generateCompetencyPaper() {
+      updatePaperPreview();
+      showToast('⚡ Board-aligned 50% Competency Paper & PARAKH Rubric ready!');
+    }
+
+    // Screen 3: WhatsApp Consent Sheet & Scheduled Language Switcher
+    function openConsentSheet() {
+      document.getElementById('consent-sheet').classList.add('sheet-open');
+    }
+
+    function closeConsentSheet() {
+      document.getElementById('consent-sheet').classList.remove('sheet-open');
+    }
+
+    const langStrings = {
+      en: {
+        title: "Verifiable Parental Consent",
+        sub: "Select granular permissions for Rohan Kulkarni (Under-18):",
+        c1: "360° Holistic Progress Card (HPC) & 25% Portfolio Records",
+        c2: "Classroom Activity & Workbook Photo Evidence (Internal School Use Only)",
+        c3: "Zero Behavioral Tracking / Zero Ads Guarantee (Enforced by Code)"
+      },
+      kn: {
+        title: "ಪರಿಶೀಲಿಸಬಹುದಾದ ಪೋಷಕರ ಒಪ್ಪಿಗೆ",
+        sub: "ರೋಹನ್ ಕುಲಕರ್ಣಿ (18 ವರ್ಷದೊಳಗಿನ) ದಾಖಲೆಗಳಿಗೆ ಅನುಮತಿ ನೀಡಿ:",
+        c1: "360° ಸಮಗ್ರ ಪ್ರಗತಿ ಕಾರ್ಡ್ (HPC) ಮತ್ತು 25% ಪೋರ್ಟ್‌ಫೋಲಿಯೊ ದಾಖಲೆಗಳು",
+        c2: "ತರಗತಿ ಚಟುವಟಿಕೆ ಮತ್ತು ವರ್ಕ್‌ಬುಕ್ ಫೋಟೋ ಪುರಾವೆ (ಶಾಲೆಯ ಆಂತರಿಕ ಬಳಕೆಗೆ ಮಾತ್ರ)",
+        c3: "ಶೂನ್ಯ ಜಾಹೀರಾತು ಮತ್ತು ಶೂನ್ಯ ವರ್ತನೆಯ ಟ್ರ್ಯಾಕಿಂಗ್ ಖಾತರಿ"
+      },
+      hi: {
+        title: "सत्यापित अभिभावक सहमति (DPDP)",
+        sub: "रोहन कुलकर्णी (18 वर्ष से कम) के लिए स्पष्ट अनुमति चुनें:",
+        c1: "360° समग्र प्रगति कार्ड (HPC) और 25% पोर्टफोलियो रिकॉर्ड",
+        c2: "कक्षा गतिविधि और वर्कबुक फोटो प्रमाण (केवल आंतरिक स्कूल उपयोग हेतु)",
+        c3: "शून्य व्यवहार ट्रैकिंग / शून्य विज्ञापन गारंटी"
+      }
+    };
+
+    function setConsentLang(lang) {
+      ['en', 'kn', 'hi'].forEach(l => {
+        const btn = document.getElementById(`lang-${l}`);
+        if (l === lang) {
+          btn.className = 'lang-btn py-1.5 rounded-xl text-xs font-bold bg-achala-navy text-white';
+        } else {
+          btn.className = 'lang-btn py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+        }
+      });
+      const s = langStrings[lang];
+      document.getElementById('consent-title').textContent = s.title;
+      document.getElementById('consent-notice-sub').textContent = s.sub;
+      document.getElementById('lbl-chk-1').textContent = s.c1;
+      document.getElementById('lbl-chk-2').textContent = s.c2;
+      document.getElementById('lbl-chk-3').textContent = s.c3;
+    }
+
+    function updateApaarChoice(val) {
+      appState.apaarChoice = val;
+      document.getElementById('hpc-apaar-display').textContent = val;
+    }
+
+    function verifyGuardianOTP() {
+      appState.otpVerified = true;
+      document.getElementById('otp-verify-btn').classList.add('hidden');
+      document.getElementById('otp-verified-badge').classList.remove('hidden');
+      showToast('🔐 Guardian OTP 482910 verified under DPDP Rule 10!');
+    }
+
+    function toggleParentChip(btn, text) {
+      const idx = appState.parentChips.indexOf(text);
+      if (idx > -1) {
+        appState.parentChips.splice(idx, 1);
+        btn.className = 'parent-chip text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700';
+        btn.textContent = `+ ${text}`;
+      } else {
+        appState.parentChips.push(text);
+        btn.className = 'parent-chip text-[11px] font-semibold px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-500 text-emerald-900';
+        btn.textContent = `✓ ${text}`;
+      }
+    }
+
+    function submitParentConsent() {
+      const c1 = document.getElementById('chk-hpc').checked;
+      const c2 = document.getElementById('chk-photo').checked;
+      const c3 = document.getElementById('chk-noads').checked;
+
+      if (!c1 || !c2 || !c3) {
+        showToast('⚠️ Please check all 3 unbundled DPDP purpose checkboxes first!');
+        return;
+      }
+      if (!appState.otpVerified) {
+        verifyGuardianOTP();
+      }
+
+      const reflectionSummary = appState.parentChips.length > 0
+        ? appState.parentChips.join(' • ')
+        : 'Confirmed home progress';
+
+      document.getElementById('wa-reply-summary').textContent = `Parent Home Reflection: "${reflectionSummary}"`;
+      document.getElementById('hpc-synced-parent-note').textContent = `"${reflectionSummary}"`;
+
+      closeConsentSheet();
+      document.getElementById('wa-parent-reply').classList.remove('hidden');
+      const chatScroll = document.getElementById('wa-chat-scroll');
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+      showToast('✓ DPDP Rule 10 Consent & Parent Reflection synced to HPC!');
+    }
+
+    // Toast Helper
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'bg-achala-navy text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl border border-amber-400/40 transition-all duration-300';
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Reset Demo State
+    function resetDemo() {
+      appState.otpVerified = false;
+      appState.portfolioCount = 3;
+      document.getElementById('rohan-portfolio-count').textContent = '3';
+      document.getElementById('voice-next-banner').classList.add('hidden');
+      document.getElementById('wa-parent-reply').classList.add('hidden');
+      document.getElementById('otp-verify-btn').classList.remove('hidden');
+      document.getElementById('otp-verified-badge').classList.add('hidden');
+      ['chk-hpc', 'chk-photo', 'chk-noads'].forEach(id => {
+        document.getElementById(id).checked = false;
+      });
+      closeConsentSheet();
+      switchScreen('voice');
+      showToast('↻ Demo reset and ready for your next principal walkthrough!');
+    }
+  </script>
+</body>
+</html>
